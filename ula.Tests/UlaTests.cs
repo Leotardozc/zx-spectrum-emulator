@@ -143,6 +143,21 @@ namespace ula.Tests
             Assert.That(result & 0x40, Is.EqualTo(0x40)); // bit 6 set
         }
 
+        [TestCase(false, 0xBF)]
+        [TestCase(true, 0xFF)]
+        public void Ula_ReadPort_UnusedBitsAreSet(bool earInput, int expected)
+        {
+            var mem = new TestMemory();
+            var bus = new TestUlaBus();
+            var fb = new uint[352 * 288];
+            var ula = new Ula(mem, bus, fb);
+
+            // No keys pressed; bits 5 and 7 are not connected and read as 1
+            bus.EarInput = earInput;
+
+            Assert.That(ula.ReadPort(0xFE), Is.EqualTo(expected));
+        }
+
         [Test]
         public void Ula_FlashToggle_Every16Frames()
         {

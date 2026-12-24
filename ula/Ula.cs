@@ -49,7 +49,8 @@ namespace ula
         {
             byte keyboard = (byte)(_bus.ReadKeyboard(highByte) & 0x1F);
             byte ear = (byte)(_bus.EarInput ? 0x40 : 0x00);
-            return (byte)(keyboard | ear);
+            // Bits 5 and 7 are not connected and always read as 1
+            return (byte)(0xA0 | keyboard | ear);
         }
 
         public void RenderFrame()
